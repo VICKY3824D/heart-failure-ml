@@ -1,11 +1,11 @@
 """
 heart_api.py
-Dashboard Flask untuk prediksi kematian pasien gagal jantung (DEATH_EVENT).
+model_page Flask untuk prediksi kematian pasien gagal jantung (DEATH_EVENT).
 
 Halaman:
   /heart/            -> form input data pasien
   /heart/result/     -> hasil prediksi (POST dari form)
-  /heart/dashboard/  -> performa model, perbandingan model, dan grafik
+  /heart/model/  -> performa model, perbandingan model, dan grafik
 
 Jalankan:
     python heart_api.py
@@ -133,10 +133,10 @@ def prediction_result():
                            warning=version_warning(), active="predict")
 
 
-@app.route("/heart/dashboard/")
-def dashboard():
-    return render_template("dashboard.html", info=INFO, load_error=LOAD_ERROR,
-                           warning=version_warning(), active="dashboard")
+@app.route("/heart/model/")
+def model_page():
+    return render_template("model_page.html", info=INFO, load_error=LOAD_ERROR,
+                           warning=version_warning(), active="model_page")
 
 
 if __name__ == "__main__":
