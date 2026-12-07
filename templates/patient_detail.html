@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ patient.name }} - Heart Sense{% endblock %}
+{% block heading %}Detail Pasien &amp; Prediksi{% endblock %}
+{% block body %}
+<section class="card">
+  <div class="dashboard-top">
+    <div>
+      <h2 class="section-title">{{ patient.name }}</h2>
+      <p class="muted">Tanggal Lahir: {{ patient.date_of_birth.strftime('%d-%m-%Y') }} ({{ patient.age }} tahun)</p>
+    </div>
+    <div class="row-actions">
+      <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Kembali</a>
+      <a class="btn" href="{{ url_for('patient_edit', patient_id=patient.id) }}">Edit Pasien</a>
+      <form method="post" action="{{ url_for('patient_delete', patient_id=patient.id) }}" class="inline-form"
+            onsubmit="return confirm('Hapus data pasien {{ patient.name }}?');">
+        <button type="submit" class="btn btn-danger">Hapus</button>
+      </form>
+    </div>
+  </div>
+
+  {% if prediction %}
+    <div class="verdict {{ 'bad' if prediction.pred == 1 else 'good' }}">
+      <div class="verdict-label">Prediksi Keparahan Model</div>
+      <div class="verdict-value">{{ prediction.status }}</div>
+      <div class="muted">Model: {{ model_name }}</div>
+    </div>
+
+    <h3>Probabilitas</h3>
+    <div class="bar-row"><span>Bertahan hidup</span>
+      <div class="bar"><div class="fill fill-good" style="width: {{ prediction.prob_survive }}%"></div></div><b>{{ prediction.prob_survive }}%</b></div>
+    <div class="bar-row"><span>Meninggal</span>
+      <div class="bar"><div class="fill fill-bad" style="width: {{ prediction.prob_dead }}%"></div></div><b>{{ prediction.prob_dead }}%</b></div>
+  {% endif %}
+
+  <h3>Data Klinis Pasien</h3>
+  <table class="table">
+    {% for label, val in rows %}<tr><td>{{ label }}</td><td>{{ val }}</td></tr>{% endfor %}
+  </table>
+
+  <div class="alert alert-info">Hasil ini hanya perkiraan statistik dari model machine learning pada data kecil
+  (299 pasien) dan bukan diagnosis medis. Keputusan klinis tetap harus oleh tenaga medis.</div>
+</section>
+{% endblock %}

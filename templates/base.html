@@ -3,23 +3,28 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Heart Failure Prediction{% endblock %}</title>
+  <title>{% block title %}Heart Sense{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
   <aside class="sidebar">
-    <div class="brand">&#10084; HEART FAILURE<br>PREDICTION</div>
+    <div class="brand">
+      <img src="{{ url_for('static', filename='img/heart-sense-logo.png') }}" alt="Heart Sense Logo" class="brand-logo">
+      <span>HEART SENSE</span>
+    </div>
     <nav>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active == 'dashboard' }}">Dashboard</a>
       <a href="{{ url_for('index') }}" class="{{ 'active' if active == 'predict' }}">Prediksi Pasien</a>
       <a href="{{ url_for('model_page') }}" class="{{ 'active' if active == 'model_page' }}">Model</a>
     </nav>
   </aside>
   <main class="content">
     <header class="topbar">{% block heading %}{% endblock %}</header>
+    {% if db_error %}<div class="alert alert-error">{{ db_error }}</div>{% endif %}
     {% if load_error %}<div class="alert alert-error">{{ load_error }}</div>{% endif %}
     {% if warning %}<div class="alert alert-warn">{{ warning }}</div>{% endif %}
     {% block body %}{% endblock %}
-    <footer>Proyek Penambangan Data &middot; Prediksi kematian pasien gagal jantung &middot; Bukan alat diagnosis medis</footer>
+    <footer>Heart Sense &middot; Prediksi kematian pasien gagal jantung &middot; Bukan alat diagnosis medis</footer>
   </main>
 </body>
 </html>

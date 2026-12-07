@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Heart Sense{% endblock %}
+{% block heading %}Dashboard Pasien{% endblock %}
+{% block body %}
+<div class="dashboard-top">
+  <div>
+    <h2 class="section-title">Daftar Pasien Terpantau</h2>
+    <p class="muted">Pantau data klinis dan prediksi tingkat keparahan pasien gagal jantung secara real-time.</p>
+  </div>
+  <a class="btn" href="{{ url_for('patient_create') }}">+ Tambah Pasien</a>
+</div>
+
+<div class="stats">
+  <div class="stat"><span>Total Pasien</span><b>{{ total_patients }}</b></div>
+  <div class="stat"><span>Risiko Tinggi (Deceased)</span><b class="text-bad">{{ high_risk_count }}</b></div>
+  <div class="stat"><span>Risiko Rendah (Survived)</span><b class="text-good">{{ low_risk_count }}</b></div>
+</div>
+
+<section class="card">
+  {% if patients_data %}
+  <div class="table-wrap">
+    <table class="table table-patients">
+      <thead>
+        <tr>
+          <th>Nama Pasien</th>
+          <th>Usia / Tgl Lahir</th>
+          <th>Jenis Kelamin</th>
+          <th>EF (%)</th>
+          <th>Serum Creatinine</th>
+          <th>Prediksi Keparahan</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in patients_data %}
+          {% set p = item.patient %}
+          {% set pred = item.prediction %}
+          <tr>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>{{ p.age }} thn<br><small class="muted">{{ p.date_of_birth.strftime('%d-%m-%Y') }}</small></td>
+            <td>{{ 'Laki-laki' if p.sex else 'Perempuan' }}</td>
+            <td>{{ p.ejection_fraction|int if p.ejection_fraction.is_integer() else p.ejection_fraction }}%</td>
+            <td>{{ p.serum_creatinine }} mg/dL</td>
+            <td>
+              {% if pred %}
+                <span class="badge {{ 'badge-bad' if pred.pred == 1 else 'badge-good' }}">
+                  {{ 'Risiko Tinggi' if pred.pred == 1 else 'Risiko Rendah' }} ({{ pred.prob_dead }}%)
+                </span>
+              {% else %}
+                <span class="muted">Model tidak tersedia</span>
+              {% endif %}
+            </td>
+            <td class="row-actions">
+              <a class="btn btn-sm btn-secondary" href="{{ url_for('patient_detail', patient_id=p.id) }}">Detail</a>
+              <a class="btn btn-sm" href="{{ url_for('patient_edit', patient_id=p.id) }}">Edit</a>
+              <form method="post" action="{{ url_for('patient_delete', patient_id=p.id) }}" class="inline-form"
+                    onsubmit="return confirm('Hapus data pasien {{ p.name }}?');">
+                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <p class="muted">Belum ada data pasien di database.</p>
+    <a class="btn" href="{{ url_for('patient_create') }}">+ Tambah Pasien Pertama</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

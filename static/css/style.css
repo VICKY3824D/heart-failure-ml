@@ -1,7 +1,8 @@
 * { box-sizing: border-box; }
 body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background: #f3f5f9; color: #2d3748; display: flex; min-height: 100vh; }
 .sidebar { width: 220px; background: linear-gradient(180deg, #4f7cd6 0%, #2a45b0 100%); color: #fff; padding: 20px 0; flex-shrink: 0; }
-.brand { font-weight: 700; font-size: 14px; letter-spacing: 1px; padding: 0 20px 22px; line-height: 1.5; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px; letter-spacing: 1px; padding: 0 20px 22px; line-height: 1.3; }
+.brand-logo { width: 32px; height: 32px; object-fit: contain; border-radius: 6px; background: rgba(255,255,255,0.12); padding: 2px; }
 .sidebar nav a { display: block; color: #dbe5ff; text-decoration: none; padding: 12px 20px; font-size: 14px; }
 .sidebar nav a:hover, .sidebar nav a.active { background: rgba(255,255,255,0.15); color: #fff; }
 .content { flex: 1; padding: 0 28px 24px; max-width: 1100px; }
@@ -53,5 +54,20 @@ body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background
 .center { text-align: center; margin-top: 14px; }
 .plot { max-width: 100%; height: auto; }
 .plot.small { max-width: 420px; }
+.dashboard-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-bottom: 18px; }
+.section-title { margin: 0 0 4px; font-size: 18px; color: #2a4365; }
+.table-wrap { overflow-x: auto; }
+.table-patients td:first-child { width: auto; }
+.row-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.inline-form { display: inline; margin: 0; }
+.btn-sm { padding: 6px 12px; font-size: 12px; margin: 0; }
+.btn-danger { background: #e53e3e; }
+.btn-danger:hover { background: #c53030; }
+.badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.badge-good { background: #f0fff4; color: #276749; border: 1px solid #9ae6b4; }
+.badge-bad { background: #fff5f5; color: #c53030; border: 1px solid #feb2b2; }
+.text-good { color: #276749; }
+.text-bad { color: #c53030; }
+.empty-state { text-align: center; padding: 24px 12px; }
 footer { text-align: center; font-size: 12px; color: #a0aec0; margin-top: 28px; }
 @media (max-width: 760px) { body { flex-direction: column; } .sidebar { width: 100%; } }
