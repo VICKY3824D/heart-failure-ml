@@ -7,19 +7,78 @@
     <h2 class="section-title">Daftar Pasien Terpantau</h2>
     <p class="muted">Pantau data klinis dan prediksi tingkat keparahan pasien gagal jantung secara real-time.</p>
   </div>
-  <a class="btn" href="{{ url_for('patient_create') }}">+ Tambah Pasien</a>
+  <div class="row-actions">
+    <a class="btn btn-secondary" href="{{ url_for('index') }}">Prediksi Cepat</a>
+    <a class="btn" href="{{ url_for('patient_create') }}">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      <span>Tambah Pasien</span>
+    </a>
+  </div>
 </div>
 
-<div class="stats">
-  <div class="stat"><span>Total Pasien</span><b>{{ total_patients }}</b></div>
-  <div class="stat"><span>Risiko Tinggi (Deceased)</span><b class="text-bad">{{ high_risk_count }}</b></div>
-  <div class="stat"><span>Risiko Rendah (Survived)</span><b class="text-good">{{ low_risk_count }}</b></div>
-</div>
+<section class="bento-stats" aria-label="Ringkasan statistik pasien">
+  <div class="stat-card stat-hero">
+    <div class="stat-top">
+      <span class="stat-label">Total Pasien Terdaftar</span>
+      <span class="stat-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      </span>
+    </div>
+    <div class="stat-value">{{ total_patients }}</div>
+    <div class="stat-foot">Tersinkron dengan database klinis &amp; model ML</div>
+  </div>
+
+  <div class="stat-card stat-mesh">
+    <div class="stat-top">
+      <span class="stat-label">Risiko Tinggi (Deceased)</span>
+      <span class="stat-icon bad" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </span>
+    </div>
+    <div class="stat-value text-bad">{{ high_risk_count }}</div>
+    <div class="stat-foot">
+      {% if total_patients > 0 %}
+        {{ ((high_risk_count / total_patients) * 100) | round(1) }}% dari total pasien
+      {% else %}
+        Memerlukan pemantauan prioritas
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="stat-card">
+    <div class="stat-top">
+      <span class="stat-label">Risiko Rendah (Survived)</span>
+      <span class="stat-icon good" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      </span>
+    </div>
+    <div class="stat-value text-good">{{ low_risk_count }}</div>
+    <div class="stat-foot">
+      {% if total_patients > 0 %}
+        {{ ((low_risk_count / total_patients) * 100) | round(1) }}% dari total pasien
+      {% else %}
+        Kondisi stabil terprediksi
+      {% endif %}
+    </div>
+  </div>
+</section>
 
 <section class="card">
   {% if patients_data %}
+  <div class="toolbar">
+    <div class="search-pill">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <input type="search" id="patientSearch" placeholder="Cari nama pasien..." aria-label="Cari nama pasien">
+    </div>
+    <div class="filter-pills" role="group" aria-label="Filter risiko pasien">
+      <button type="button" class="filter-pill is-active" data-filter="all">Semua ({{ total_patients }})</button>
+      <button type="button" class="filter-pill" data-filter="high">Risiko Tinggi ({{ high_risk_count }})</button>
+      <button type="button" class="filter-pill" data-filter="low">Risiko Rendah ({{ low_risk_count }})</button>
+    </div>
+  </div>
+
   <div class="table-wrap">
-    <table class="table table-patients">
+    <table class="table" id="patientsTable">
       <thead>
         <tr>
           <th>Nama Pasien</th>
@@ -35,11 +94,17 @@
         {% for item in patients_data %}
           {% set p = item.patient %}
           {% set pred = item.prediction %}
-          <tr>
-            <td><strong>{{ p.name }}</strong></td>
+          {% set risk_key = 'high' if (pred and pred.pred == 1) else ('low' if pred else 'unknown') %}
+          <tr data-name="{{ p.name | lower }}" data-risk="{{ risk_key }}">
+            <td>
+              <div class="patient-cell">
+                <span class="patient-avatar" aria-hidden="true">{{ p.name[:1] | upper }}</span>
+                <strong>{{ p.name }}</strong>
+              </div>
+            </td>
             <td>{{ p.age }} thn<br><small class="muted">{{ p.date_of_birth.strftime('%d-%m-%Y') }}</small></td>
             <td>{{ 'Laki-laki' if p.sex else 'Perempuan' }}</td>
-            <td>{{ p.ejection_fraction|int if p.ejection_fraction.is_integer() else p.ejection_fraction }}%</td>
+            <td><strong>{{ p.ejection_fraction|int if p.ejection_fraction.is_integer() else p.ejection_fraction }}%</strong></td>
             <td>{{ p.serum_creatinine }} mg/dL</td>
             <td>
               {% if pred %}
@@ -50,24 +115,80 @@
                 <span class="muted">Model tidak tersedia</span>
               {% endif %}
             </td>
-            <td class="row-actions">
-              <a class="btn btn-sm btn-secondary" href="{{ url_for('patient_detail', patient_id=p.id) }}">Detail</a>
-              <a class="btn btn-sm" href="{{ url_for('patient_edit', patient_id=p.id) }}">Edit</a>
-              <form method="post" action="{{ url_for('patient_delete', patient_id=p.id) }}" class="inline-form"
-                    onsubmit="return confirm('Hapus data pasien {{ p.name }}?');">
-                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-              </form>
+            <td>
+              <div class="row-actions">
+                <a class="btn btn-sm btn-secondary" href="{{ url_for('patient_detail', patient_id=p.id) }}">Detail</a>
+                <a class="btn btn-sm" href="{{ url_for('patient_edit', patient_id=p.id) }}">Edit</a>
+                <form method="post" action="{{ url_for('patient_delete', patient_id=p.id) }}" class="inline-form"
+                      onsubmit="return confirm('Hapus data pasien {{ p.name }}?');">
+                  <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+                </form>
+              </div>
             </td>
           </tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  <div id="filterEmpty" class="empty-state" style="display: none;">
+    <p class="muted">Tidak ada pasien yang cocok dengan pencarian atau filter ini.</p>
+  </div>
   {% else %}
   <div class="empty-state">
-    <p class="muted">Belum ada data pasien di database.</p>
+    <div class="empty-icon" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+    </div>
+    <div>
+      <h3 style="margin: 0 0 4px;">Belum ada data pasien</h3>
+      <p class="muted">Tambahkan rekam medis pasien pertama untuk mulai memantau prediksi risiko gagal jantung.</p>
+    </div>
     <a class="btn" href="{{ url_for('patient_create') }}">+ Tambah Pasien Pertama</a>
   </div>
   {% endif %}
 </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    const searchInput = document.getElementById('patientSearch');
+    const filterButtons = document.querySelectorAll('.filter-pill');
+    const table = document.getElementById('patientsTable');
+    const filterEmpty = document.getElementById('filterEmpty');
+    if (!table) return;
+
+    let currentFilter = 'all';
+    const rows = Array.from(table.querySelectorAll('tbody tr'));
+
+    function applyFilter() {
+      const q = (searchInput ? searchInput.value : '').trim().toLowerCase();
+      let visible = 0;
+      rows.forEach((row) => {
+        const name = row.dataset.name || '';
+        const risk = row.dataset.risk || 'unknown';
+        const matchQuery = !q || name.includes(q);
+        const matchRisk = currentFilter === 'all' || risk === currentFilter;
+        const show = matchQuery && matchRisk;
+        row.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+      });
+      if (filterEmpty) {
+        filterEmpty.style.display = visible === 0 ? 'flex' : 'none';
+      }
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener('input', applyFilter);
+    }
+
+    filterButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterButtons.forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        currentFilter = btn.dataset.filter || 'all';
+        applyFilter();
+      });
+    });
+  })();
+</script>
 {% endblock %}

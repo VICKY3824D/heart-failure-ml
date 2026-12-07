@@ -1,28 +1,99 @@
 {% extends "base.html" %}
-{% block heading %}Hasil Prediksi{% endblock %}
+{% block title %}Hasil Prediksi - Heart Sense{% endblock %}
+{% block heading %}Hasil Prediksi Risiko{% endblock %}
 {% block body %}
-<section class="card">
-  <div class="verdict {{ 'bad' if pred == 1 else 'good' }}">
-    <div class="verdict-label">Prediksi model</div>
-    <div class="verdict-value">{{ status }}</div>
-    <div class="muted">Model: {{ model_name }}</div>
+{% set display_prob = prob_dead if pred == 1 else prob_survive %}
+{% set dash_total = 490.1 %}
+{% set dash_offset = (dash_total * (1 - (display_prob / 100))) | round(1) %}
+
+<section class="result-bento">
+  <div class="card gauge-card {{ 'bad' if pred == 1 else 'good' }}">
+    <span class="pill-chip">Model: {{ model_name }}</span>
+
+    <div class="radial-wrap" aria-label="Probabilitas prediksi {{ display_prob }}%">
+      <svg class="radial-svg" viewBox="0 0 180 180" aria-hidden="true">
+        <defs>
+          <linearGradient id="ringGradGood" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#60b3ff"/>
+            <stop offset="100%" stop-color="#059669"/>
+          </linearGradient>
+          <linearGradient id="ringGradBad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#fb7185"/>
+            <stop offset="100%" stop-color="#dc2626"/>
+          </linearGradient>
+        </defs>
+        <circle class="radial-track" cx="90" cy="90" r="78"/>
+        <circle class="radial-fill" cx="90" cy="90" r="78"
+                stroke="url(#{{ 'ringGradBad' if pred == 1 else 'ringGradGood' }})"
+                stroke-dasharray="{{ dash_total }}"
+                stroke-dashoffset="{{ dash_offset }}"/>
+      </svg>
+      <div class="radial-center">
+        <span class="radial-kicker">{{ 'Risiko Meninggal' if pred == 1 else 'Peluang Bertahan' }}</span>
+        <span class="radial-percent">{{ display_prob }}%</span>
+        <span class="radial-sub">{{ 'Risiko Tinggi' if pred == 1 else 'Risiko Rendah' }}</span>
+      </div>
+    </div>
+
+    <div class="verdict-title {{ 'bad' if pred == 1 else 'good' }}">{{ status }}</div>
+    <span class="badge {{ 'badge-bad' if pred == 1 else 'badge-good' }}">
+      {{ 'Perlu Pengawasan Ketat' if pred == 1 else 'Kondisi Cenderung Stabil' }}
+    </span>
   </div>
 
-  <h3>Probabilitas</h3>
-  <div class="bar-row"><span>Bertahan hidup</span>
-    <div class="bar"><div class="fill fill-good" style="width: {{ prob_survive }}%"></div></div><b>{{ prob_survive }}%</b></div>
-  <div class="bar-row"><span>Meninggal</span>
-    <div class="bar"><div class="fill fill-bad" style="width: {{ prob_dead }}%"></div></div><b>{{ prob_dead }}%</b></div>
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="section-title">Distribusi Probabilitas</h2>
+        <p class="muted">Perbandingan keyakinan model antara kelas Survived dan Deceased.</p>
+      </div>
+      <a class="btn btn-sm btn-secondary" href="{{ url_for('index') }}">Prediksi Pasien Lain</a>
+    </div>
 
-  <h3>Data yang dimasukkan</h3>
-  <table class="table">
-    {% for label, val in rows %}<tr><td>{{ label }}</td><td>{{ val }}</td></tr>{% endfor %}
-    <tr class="hl"><td>Output prediction</td><td>{{ status }}</td></tr>
-  </table>
+    <div class="prob-stack">
+      <div class="prob-card-row">
+        <div class="bar-head">
+          <span>Bertahan hidup (Survived)</span>
+          <b class="text-good">{{ prob_survive }}%</b>
+        </div>
+        <div class="bar">
+          <div class="fill fill-good" style="width: {{ prob_survive }}%"></div>
+        </div>
+      </div>
 
-  <div class="alert alert-info">Hasil ini hanya perkiraan statistik dari model machine learning pada data kecil
-  (299 pasien) dan bukan diagnosis medis. Pada hasil evaluasi, model masih sering melewatkan pasien yang meninggal
-  (recall kelas Deceased terbatas), sehingga keputusan klinis tetap harus oleh tenaga medis.</div>
-  <div class="actions"><a class="btn" href="{{ url_for('index') }}">Prediksi Pasien Lain</a></div>
+      <div class="prob-card-row">
+        <div class="bar-head">
+          <span>Meninggal (Deceased)</span>
+          <b class="text-bad">{{ prob_dead }}%</b>
+        </div>
+        <div class="bar">
+          <div class="fill fill-bad" style="width: {{ prob_dead }}%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="alert alert-info">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span>Hasil ini hanya perkiraan statistik dari model machine learning pada data kecil (299 pasien) dan bukan diagnosis medis. Pada hasil evaluasi, model masih sering melewatkan pasien yang meninggal (recall kelas Deceased terbatas), sehingga keputusan klinis tetap harus oleh tenaga medis.</span>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <h3>Ringkasan Data Klinis yang Dimasukkan</h3>
+  <div class="table-wrap">
+    <table class="table table-kv">
+      <tbody>
+        {% for label, val in rows %}
+          <tr><td>{{ label }}</td><td>{{ val }}</td></tr>
+        {% endfor %}
+        <tr class="hl"><td>Output Prediksi</td><td>{{ status }}</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="actions">
+    <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Ke Dashboard</a>
+    <a class="btn" href="{{ url_for('index') }}">Prediksi Pasien Lain</a>
+  </div>
 </section>
 {% endblock %}

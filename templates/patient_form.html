@@ -2,45 +2,84 @@
 {% block title %}{{ 'Edit Pasien' if mode == 'edit' else 'Tambah Pasien' }} - Heart Sense{% endblock %}
 {% block heading %}{{ 'Edit Data Pasien' if mode == 'edit' else 'Tambah Pasien Baru' }}{% endblock %}
 {% block body %}
-<section class="card">
-  <p class="muted">Lengkapi identitas dan parameter klinis pasien. Usia akan dihitung otomatis dari tanggal lahir untuk prediksi model.</p>
-  {% if errors %}<div class="alert alert-error">Periksa kembali isian yang ditandai merah.</div>{% endif %}
-  <form method="post" action="{{ url_for('patient_edit', patient_id=patient.id) if mode == 'edit' else url_for('patient_create') }}" novalidate>
-    <div class="grid">
-      <div class="field {{ 'has-error' if errors.get('name') }}">
-        <label for="name">Nama Pasien</label>
-        <input id="name" name="name" type="text" placeholder="contoh: Budi Santoso" value="{{ form.get('name', '') }}">
-        {% if errors.get('name') %}<span class="err">{{ errors['name'] }}</span>{% endif %}
+<div class="form-split">
+  <section class="card">
+    <div class="form-section-head">
+      <div>
+        <h2 class="section-title">{{ 'Perbarui Rekam Medis' if mode == 'edit' else 'Registrasi Pasien Baru' }}</h2>
+        <p class="muted">Lengkapi identitas dan parameter klinis pasien. Usia dihitung otomatis dari tanggal lahir.</p>
       </div>
-      <div class="field {{ 'has-error' if errors.get('date_of_birth') }}">
-        <label for="date_of_birth">Tanggal Lahir</label>
-        <input id="date_of_birth" name="date_of_birth" type="date" max="{{ today }}" value="{{ form.get('date_of_birth', '') }}">
-        {% if errors.get('date_of_birth') %}<span class="err">{{ errors['date_of_birth'] }}</span>{% endif %}
+      <span class="pill-chip">{{ 'Mode Edit' if mode == 'edit' else 'Database PostgreSQL' }}</span>
+    </div>
+
+    {% if errors %}
+      <div class="alert alert-error" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>Periksa kembali isian yang ditandai merah.</span>
+      </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('patient_edit', patient_id=patient.id) if mode == 'edit' else url_for('patient_create') }}" novalidate>
+      <div class="grid">
+        <div class="field {{ 'has-error' if errors.get('name') }}">
+          <label for="name"><span>Nama Pasien</span></label>
+          <input id="name" name="name" type="text" placeholder="contoh: Budi Santoso" value="{{ form.get('name', '') }}">
+          {% if errors.get('name') %}<span class="err">{{ errors['name'] }}</span>{% endif %}
+        </div>
+        <div class="field {{ 'has-error' if errors.get('date_of_birth') }}">
+          <label for="date_of_birth"><span>Tanggal Lahir</span></label>
+          <input id="date_of_birth" name="date_of_birth" type="date" max="{{ today }}" value="{{ form.get('date_of_birth', '') }}">
+          {% if errors.get('date_of_birth') %}<span class="err">{{ errors['date_of_birth'] }}</span>{% endif %}
+        </div>
+
+        {% for f in fields %}
+          <div class="field {{ 'has-error' if errors.get(f.name) }}">
+            <label for="{{ f.name }}">
+              <span>{{ f.label }}</span>
+              {% if f.unit %}<small>{{ f.unit }}</small>{% endif %}
+            </label>
+            {% if f.type == 'binary' %}
+              <select id="{{ f.name }}" name="{{ f.name }}">
+                <option value="">-- pilih --</option>
+                {% for val, text in f.options %}
+                  <option value="{{ val }}" {{ 'selected' if form.get(f.name) == val }}>{{ text }}</option>
+                {% endfor %}
+              </select>
+            {% else %}
+              <input id="{{ f.name }}" name="{{ f.name }}" type="number" step="{{ f.step }}"
+                     min="{{ f.min }}" max="{{ f.max }}" placeholder="contoh: {{ f.example }}"
+                     value="{{ form.get(f.name, '') }}">
+            {% endif %}
+            {% if errors.get(f.name) %}<span class="err">{{ errors[f.name] }}</span>{% endif %}
+          </div>
+        {% endfor %}
       </div>
 
-      {% for f in fields %}
-        <div class="field {{ 'has-error' if errors.get(f.name) }}">
-          <label for="{{ f.name }}">{{ f.label }}{% if f.unit %} <small>({{ f.unit }})</small>{% endif %}</label>
-          {% if f.type == 'binary' %}
-            <select id="{{ f.name }}" name="{{ f.name }}">
-              <option value="">-- pilih --</option>
-              {% for val, text in f.options %}
-                <option value="{{ val }}" {{ 'selected' if form.get(f.name) == val }}>{{ text }}</option>
-              {% endfor %}
-            </select>
-          {% else %}
-            <input id="{{ f.name }}" name="{{ f.name }}" type="number" step="{{ f.step }}"
-                   min="{{ f.min }}" max="{{ f.max }}" placeholder="contoh: {{ f.example }}"
-                   value="{{ form.get(f.name, '') }}">
-          {% endif %}
-          {% if errors.get(f.name) %}<span class="err">{{ errors[f.name] }}</span>{% endif %}
-        </div>
-      {% endfor %}
-    </div>
-    <div class="actions">
-      <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Batal</a>
-      <button type="submit" class="btn">{{ 'Simpan Perubahan' if mode == 'edit' else 'Simpan Pasien' }}</button>
-    </div>
-  </form>
-</section>
+      <div class="actions">
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Batal</a>
+        <button type="submit" class="btn">{{ 'Simpan Perubahan' if mode == 'edit' else 'Simpan Pasien' }}</button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="card card-mesh">
+    <span class="pill-tag">Auto Age Calculation</span>
+    <h3 style="margin-top: 12px;">Catatan Penyimpanan</h3>
+    <p class="muted">Data pasien tersimpan di PostgreSQL dan langsung dievaluasi oleh model ML setiap kali dibuka.</p>
+    <ul class="info-list">
+      <li>
+        <span class="info-bullet">1</span>
+        <span>Nama pasien minimal terdiri dari 2 huruf alfabet.</span>
+      </li>
+      <li>
+        <span class="info-bullet">2</span>
+        <span>Tanggal lahir tidak boleh melebihi hari ini (usia maksimal 120 tahun).</span>
+      </li>
+      <li>
+        <span class="info-bullet">3</span>
+        <span>Setelah disimpan, Anda akan diarahkan ke halaman detail prediksi pasien.</span>
+      </li>
+    </ul>
+  </aside>
+</div>
 {% endblock %}

@@ -4,27 +4,104 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Heart Sense{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
-  <aside class="sidebar">
-    <div class="brand">
-      <img src="{{ url_for('static', filename='img/heart-sense-logo.png') }}" alt="Heart Sense Logo" class="brand-logo">
-      <span>HEART SENSE</span>
+  <aside class="sidebar" aria-label="Navigasi utama">
+    <div class="sidebar-top">
+      <a href="{{ url_for('dashboard') }}" class="brand">
+        <span class="brand-logo-wrap" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+            <path d="M7.5 11.5h2l1.2-2.5 2.1 4.5 1.2-2h2.5"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">Heart Sense</span>
+          <span class="brand-sub">Clinical Risk Studio</span>
+        </span>
+      </a>
+
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if active == 'dashboard' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/>
+            <rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="{{ url_for('index') }}" class="nav-link {{ 'active' if active == 'predict' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+          </svg>
+          <span>Prediksi Pasien</span>
+        </a>
+        <a href="{{ url_for('model_page') }}" class="nav-link {{ 'active' if active == 'model_page' }}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+          </svg>
+          <span>Evaluasi Model</span>
+        </a>
+      </nav>
     </div>
-    <nav>
-      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active == 'dashboard' }}">Dashboard</a>
-      <a href="{{ url_for('index') }}" class="{{ 'active' if active == 'predict' }}">Prediksi Pasien</a>
-      <a href="{{ url_for('model_page') }}" class="{{ 'active' if active == 'model_page' }}">Model</a>
-    </nav>
+
+    <div class="sidebar-foot">
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>ML Engine Siap</span>
+      </div>
+      <p>Alat bantu pemantauan statistik risiko gagal jantung; bukan pengganti diagnosis dokter.</p>
+    </div>
   </aside>
+
   <main class="content">
-    <header class="topbar">{% block heading %}{% endblock %}</header>
-    {% if db_error %}<div class="alert alert-error">{{ db_error }}</div>{% endif %}
-    {% if load_error %}<div class="alert alert-error">{{ load_error }}</div>{% endif %}
-    {% if warning %}<div class="alert alert-warn">{{ warning }}</div>{% endif %}
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="window-dots" aria-hidden="true">
+          <span></span><span></span><span></span>
+        </div>
+        <h1 class="topbar-title">{% block heading %}{% endblock %}</h1>
+      </div>
+      <div class="topbar-right">
+        <div class="segmented-nav" aria-label="Pintas halaman">
+          <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active == 'dashboard' }}">Pasien</a>
+          <a href="{{ url_for('index') }}" class="{{ 'active' if active == 'predict' }}">Prediksi</a>
+          <a href="{{ url_for('model_page') }}" class="{{ 'active' if active == 'model_page' }}">Model</a>
+        </div>
+        <span class="clinic-chip">
+          <span class="clinic-avatar" aria-hidden="true">HS</span>
+          <span>Kardiologi</span>
+        </span>
+      </div>
+    </header>
+
+    {% if db_error %}
+      <div class="alert alert-error" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>{{ db_error }}</span>
+      </div>
+    {% endif %}
+    {% if load_error %}
+      <div class="alert alert-error" role="alert">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+        <span>{{ load_error }}</span>
+      </div>
+    {% endif %}
+    {% if warning %}
+      <div class="alert alert-warn" role="status">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>{{ warning }}</span>
+      </div>
+    {% endif %}
+
     {% block body %}{% endblock %}
-    <footer>Heart Sense &middot; Prediksi kematian pasien gagal jantung &middot; Bukan alat diagnosis medis</footer>
+
+    <footer>Heart Sense &middot; Prediksi risiko kematian pasien gagal jantung &middot; Bukan alat diagnosis medis</footer>
   </main>
+
+  {% block scripts %}{% endblock %}
 </body>
 </html>
