@@ -1,6 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Hasil Prediksi - Heart Sense{% endblock %}
 {% block heading %}Hasil Prediksi Risiko{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-sm btn-secondary" href="{{ url_for('dashboard') }}">Ke Dashboard</a>
+  <a class="btn btn-sm" href="{{ url_for('index') }}">Prediksi Pasien Lain</a>
+{% endblock %}
 {% block body %}
 {% set display_prob = prob_dead if pred == 1 else prob_survive %}
 {% set dash_total = 490.1 %}
@@ -41,33 +45,30 @@
     </span>
   </div>
 
-  <div class="card">
-    <div class="card-header">
-      <div>
-        <h2 class="section-title">Distribusi Probabilitas</h2>
-        <p class="muted">Perbandingan keyakinan model antara kelas Survived dan Deceased.</p>
-      </div>
-      <a class="btn btn-sm btn-secondary" href="{{ url_for('index') }}">Prediksi Pasien Lain</a>
-    </div>
+  <div class="card prob-detail-card">
+    <div>
+      <h2 class="section-title">Distribusi Probabilitas</h2>
+      <p class="muted">Perbandingan keyakinan model antara kelas Survived dan Deceased.</p>
 
-    <div class="prob-stack">
-      <div class="prob-card-row">
-        <div class="bar-head">
-          <span>Bertahan hidup (Survived)</span>
-          <b class="text-good">{{ prob_survive }}%</b>
+      <div class="prob-stack">
+        <div class="prob-card-row">
+          <div class="bar-head">
+            <span>Bertahan hidup (Survived)</span>
+            <b class="text-good">{{ prob_survive }}%</b>
+          </div>
+          <div class="bar">
+            <div class="fill fill-good" style="width: {{ prob_survive }}%"></div>
+          </div>
         </div>
-        <div class="bar">
-          <div class="fill fill-good" style="width: {{ prob_survive }}%"></div>
-        </div>
-      </div>
 
-      <div class="prob-card-row">
-        <div class="bar-head">
-          <span>Meninggal (Deceased)</span>
-          <b class="text-bad">{{ prob_dead }}%</b>
-        </div>
-        <div class="bar">
-          <div class="fill fill-bad" style="width: {{ prob_dead }}%"></div>
+        <div class="prob-card-row">
+          <div class="bar-head">
+            <span>Meninggal (Deceased)</span>
+            <b class="text-bad">{{ prob_dead }}%</b>
+          </div>
+          <div class="bar">
+            <div class="fill fill-bad" style="width: {{ prob_dead }}%"></div>
+          </div>
         </div>
       </div>
     </div>

@@ -1,40 +1,23 @@
 {% extends "base.html" %}
 {% block title %}Dashboard - Heart Sense{% endblock %}
 {% block heading %}Dashboard Pasien{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-sm btn-secondary" href="{{ url_for('index') }}">Prediksi Cepat</a>
+  <a class="btn btn-sm" href="{{ url_for('patient_create') }}">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+    <span>Tambah Pasien</span>
+  </a>
+{% endblock %}
 {% block body %}
-<div class="dashboard-top">
-  <div>
-    <h2 class="section-title">Daftar Pasien Terpantau</h2>
-    <p class="muted">Pantau data klinis dan prediksi tingkat keparahan pasien gagal jantung secara real-time.</p>
-  </div>
-  <div class="row-actions">
-    <a class="btn btn-secondary" href="{{ url_for('index') }}">Prediksi Cepat</a>
-    <a class="btn" href="{{ url_for('patient_create') }}">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-      <span>Tambah Pasien</span>
-    </a>
-  </div>
-</div>
-
 <section class="bento-stats" aria-label="Ringkasan statistik pasien">
   <div class="stat-card stat-hero">
-    <div class="stat-top">
-      <span class="stat-label">Total Pasien Terdaftar</span>
-      <span class="stat-icon" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      </span>
-    </div>
+    <span class="stat-label">Total Pasien Terdaftar</span>
     <div class="stat-value">{{ total_patients }}</div>
     <div class="stat-foot">Tersinkron dengan database klinis &amp; model ML</div>
   </div>
 
   <div class="stat-card stat-mesh">
-    <div class="stat-top">
-      <span class="stat-label">Risiko Tinggi (Deceased)</span>
-      <span class="stat-icon bad" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      </span>
-    </div>
+    <span class="stat-label">Risiko Tinggi (Deceased)</span>
     <div class="stat-value text-bad">{{ high_risk_count }}</div>
     <div class="stat-foot">
       {% if total_patients > 0 %}
@@ -46,12 +29,7 @@
   </div>
 
   <div class="stat-card">
-    <div class="stat-top">
-      <span class="stat-label">Risiko Rendah (Survived)</span>
-      <span class="stat-icon good" aria-hidden="true">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-      </span>
-    </div>
+    <span class="stat-label">Risiko Rendah (Survived)</span>
     <div class="stat-value text-good">{{ low_risk_count }}</div>
     <div class="stat-foot">
       {% if total_patients > 0 %}
@@ -64,6 +42,13 @@
 </section>
 
 <section class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="section-title">Daftar Pasien Terpantau</h2>
+      <p class="muted">Pantau data klinis dan prediksi tingkat keparahan pasien gagal jantung secara real-time.</p>
+    </div>
+  </div>
+
   {% if patients_data %}
   <div class="toolbar">
     <div class="search-pill">

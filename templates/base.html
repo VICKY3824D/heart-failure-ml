@@ -11,71 +11,46 @@
 </head>
 <body>
   <aside class="sidebar" aria-label="Navigasi utama">
-    <div class="sidebar-top">
-      <a href="{{ url_for('dashboard') }}" class="brand">
-        <span class="brand-logo-wrap" aria-hidden="true">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
-            <path d="M7.5 11.5h2l1.2-2.5 2.1 4.5 1.2-2h2.5"/>
-          </svg>
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">Heart Sense</span>
-          <span class="brand-sub">Clinical Risk Studio</span>
-        </span>
+    <a href="{{ url_for('dashboard') }}" class="brand">
+      <span class="brand-logo-wrap" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+          <path d="M7.5 11.5h2l1.2-2.5 2.1 4.5 1.2-2h2.5"/>
+        </svg>
+      </span>
+      <span class="brand-text">
+        <span class="brand-name">Heart Sense</span>
+        <span class="brand-sub">Prediksi Gagal Jantung</span>
+      </span>
+    </a>
+
+    <nav class="sidebar-nav">
+      <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if active == 'dashboard' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/>
+          <rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>
+        </svg>
+        <span>Dashboard</span>
       </a>
-
-      <nav class="sidebar-nav">
-        <a href="{{ url_for('dashboard') }}" class="nav-link {{ 'active' if active == 'dashboard' }}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/>
-            <rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/>
-          </svg>
-          <span>Dashboard</span>
-        </a>
-        <a href="{{ url_for('index') }}" class="nav-link {{ 'active' if active == 'predict' }}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
-          </svg>
-          <span>Prediksi Pasien</span>
-        </a>
-        <a href="{{ url_for('model_page') }}" class="nav-link {{ 'active' if active == 'model_page' }}">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
-          </svg>
-          <span>Evaluasi Model</span>
-        </a>
-      </nav>
-    </div>
-
-    <div class="sidebar-foot">
-      <div class="status-pill">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>ML Engine Siap</span>
-      </div>
-      <p>Alat bantu pemantauan statistik risiko gagal jantung; bukan pengganti diagnosis dokter.</p>
-    </div>
+      <a href="{{ url_for('index') }}" class="nav-link {{ 'active' if active == 'predict' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M22 12h-4l-3 9L9 3l-3 9H2"/>
+        </svg>
+        <span>Prediksi Pasien</span>
+      </a>
+      <a href="{{ url_for('model_page') }}" class="nav-link {{ 'active' if active == 'model_page' }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+        </svg>
+        <span>Evaluasi Model</span>
+      </a>
+    </nav>
   </aside>
 
   <main class="content">
     <header class="topbar">
-      <div class="topbar-left">
-        <div class="window-dots" aria-hidden="true">
-          <span></span><span></span><span></span>
-        </div>
-        <h1 class="topbar-title">{% block heading %}{% endblock %}</h1>
-      </div>
-      <div class="topbar-right">
-        <div class="segmented-nav" aria-label="Pintas halaman">
-          <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active == 'dashboard' }}">Pasien</a>
-          <a href="{{ url_for('index') }}" class="{{ 'active' if active == 'predict' }}">Prediksi</a>
-          <a href="{{ url_for('model_page') }}" class="{{ 'active' if active == 'model_page' }}">Model</a>
-        </div>
-        <span class="clinic-chip">
-          <span class="clinic-avatar" aria-hidden="true">HS</span>
-          <span>Kardiologi</span>
-        </span>
-      </div>
+      <h1 class="topbar-title">{% block heading %}{% endblock %}</h1>
+      <div class="topbar-actions">{% block topbar_actions %}{% endblock %}</div>
     </header>
 
     {% if db_error %}

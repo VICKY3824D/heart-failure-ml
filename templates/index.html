@@ -1,74 +1,52 @@
 {% extends "base.html" %}
 {% block title %}Prediksi Pasien - Heart Sense{% endblock %}
 {% block heading %}Prediksi Kematian Pasien Gagal Jantung{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-sm btn-secondary" href="{{ url_for('patient_create') }}">Simpan ke Data Pasien</a>
+{% endblock %}
 {% block body %}
-<div class="form-split">
-  <section class="card">
-    <div class="form-section-head">
-      <div>
-        <h2 class="section-title">Form Prediksi Cepat</h2>
-        <p class="muted">Masukkan 11 parameter klinis pasien tanpa menyimpan ke database.</p>
+<section class="card">
+  <div class="form-section-head">
+    <h2 class="section-title">Form Prediksi Cepat</h2>
+    <p class="muted">Masukkan 11 parameter rekam medis pasien, lalu tekan <strong>Jalankan Prediksi</strong> untuk memperkirakan risiko DEATH_EVENT tanpa menyimpan ke database.</p>
+  </div>
+
+  {% if errors %}
+    <div class="alert alert-error" role="alert">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      <span>Periksa kembali isian yang ditandai merah.</span>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('prediction_result') }}" novalidate>
+    <div class="grid">
+    {% for f in fields %}
+      <div class="field {{ 'has-error' if errors.get(f.name) }} {{ 'field-full' if loop.last and (fields|length) is odd }}">
+        <label for="{{ f.name }}">
+          <span>{{ f.label }}</span>
+          {% if f.unit %}<small>{{ f.unit }}</small>{% endif %}
+        </label>
+        {% if f.type == 'binary' %}
+          <select id="{{ f.name }}" name="{{ f.name }}">
+            <option value="">-- pilih --</option>
+            {% for val, text in f.options %}
+              <option value="{{ val }}" {{ 'selected' if form.get(f.name) == val }}>{{ text }}</option>
+            {% endfor %}
+          </select>
+        {% else %}
+          <input id="{{ f.name }}" name="{{ f.name }}" type="number" step="{{ f.step }}"
+                 min="{{ f.min }}" max="{{ f.max }}" placeholder="contoh: {{ f.example }}"
+                 value="{{ form.get(f.name, '') }}">
+        {% endif %}
+        {% if errors.get(f.name) %}<span class="err">{{ errors[f.name] }}</span>{% endif %}
       </div>
-      <span class="pill-tag">Fast Inference</span>
+    {% endfor %}
     </div>
 
-    {% if errors %}
-      <div class="alert alert-error" role="alert">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-        <span>Periksa kembali isian yang ditandai merah.</span>
-      </div>
-    {% endif %}
-
-    <form method="post" action="{{ url_for('prediction_result') }}" novalidate>
-      <div class="grid">
-      {% for f in fields %}
-        <div class="field {{ 'has-error' if errors.get(f.name) }} {{ 'field-full' if loop.last and (fields|length) is odd }}">
-          <label for="{{ f.name }}">
-            <span>{{ f.label }}</span>
-            {% if f.unit %}<small>{{ f.unit }}</small>{% endif %}
-          </label>
-          {% if f.type == 'binary' %}
-            <select id="{{ f.name }}" name="{{ f.name }}">
-              <option value="">-- pilih --</option>
-              {% for val, text in f.options %}
-                <option value="{{ val }}" {{ 'selected' if form.get(f.name) == val }}>{{ text }}</option>
-              {% endfor %}
-            </select>
-          {% else %}
-            <input id="{{ f.name }}" name="{{ f.name }}" type="number" step="{{ f.step }}"
-                   min="{{ f.min }}" max="{{ f.max }}" placeholder="contoh: {{ f.example }}"
-                   value="{{ form.get(f.name, '') }}">
-          {% endif %}
-          {% if errors.get(f.name) %}<span class="err">{{ errors[f.name] }}</span>{% endif %}
-        </div>
-      {% endfor %}
-      </div>
-
-      <div class="actions">
-        <button type="reset" class="btn btn-secondary">Reset</button>
-        <button type="submit" class="btn">Jalankan Prediksi</button>
-      </div>
-    </form>
-  </section>
-
-  <aside class="card card-mesh">
-    <span class="pill-chip">Panduan Klinis</span>
-    <h3 style="margin-top: 12px;">Cara Kerja Prediksi</h3>
-    <p class="muted">Model memperkirakan probabilitas kejadian <em>DEATH_EVENT</em> selama masa observasi berdasarkan 11 fitur medis.</p>
-    <ul class="info-list">
-      <li>
-        <span class="info-bullet">1</span>
-        <span>Isi seluruh kolom numerik sesuai hasil lab terakhir dalam satuan yang tertera.</span>
-      </li>
-      <li>
-        <span class="info-bullet">2</span>
-        <span>Kolom biner (Anemia, Diabetes, Hipertensi, Merokok) menggunakan opsi Ya / Tidak.</span>
-      </li>
-      <li>
-        <span class="info-bullet">3</span>
-        <span>Ingin menyimpan riwayat pasien? Gunakan fitur <a href="{{ url_for('patient_create') }}" style="color: var(--cobalt-500); font-weight: 600;">Tambah Pasien</a>.</span>
-      </li>
-    </ul>
-  </aside>
-</div>
+    <div class="actions">
+      <button type="reset" class="btn btn-secondary">Reset</button>
+      <button type="submit" class="btn">Jalankan Prediksi</button>
+    </div>
+  </form>
+</section>
 {% endblock %}

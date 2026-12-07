@@ -13,12 +13,7 @@
 
   <section class="bento-stats-5" aria-label="Metrik utama model terpilih">
     <div class="stat-card stat-hero">
-      <div class="stat-top">
-        <span class="stat-label">Model Terpilih</span>
-        <span class="stat-icon" aria-hidden="true">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-        </span>
-      </div>
+      <span class="stat-label">Model Terpilih</span>
       <div class="stat-value stat-value-sm">{{ info.best_model }}</div>
       <div class="stat-foot">Aktif di pipeline prediksi</div>
     </div>
@@ -55,7 +50,6 @@
           <h3>Data dan Pelatihan</h3>
           <p class="muted">Ringkasan dataset klinis dan konfigurasi pelatihan model.</p>
         </div>
-        <span class="pill-chip">70:30 Hold-out</span>
       </div>
       <div class="table-wrap">
         <table class="table table-kv">
@@ -104,7 +98,6 @@
         <h3>Perbandingan Model (Data Testing)</h3>
         <p class="muted">Precision, Recall, dan F1 adalah rata-rata macro. Baris tersorot adalah model yang dipakai aplikasi.</p>
       </div>
-      <span class="pill-tag">Benchmark 6 Model</span>
     </div>
     <div class="table-wrap">
       <table class="table">

@@ -1,24 +1,29 @@
 {% extends "base.html" %}
 {% block title %}{{ patient.name }} - Heart Sense{% endblock %}
 {% block heading %}Detail Pasien &amp; Prediksi{% endblock %}
+{% block topbar_actions %}
+  <a class="btn btn-sm btn-secondary" href="{{ url_for('dashboard') }}">Kembali</a>
+  <a class="btn btn-sm" href="{{ url_for('patient_edit', patient_id=patient.id) }}">Edit Pasien</a>
+  <form method="post" action="{{ url_for('patient_delete', patient_id=patient.id) }}" class="inline-form"
+        onsubmit="return confirm('Hapus data pasien {{ patient.name }}?');">
+    <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
+  </form>
+{% endblock %}
 {% block body %}
-<div class="dashboard-top">
+<section class="card card-mesh patient-banner">
   <div class="patient-cell">
-    <span class="patient-avatar" style="width: 44px; height: 44px; font-size: 16px;" aria-hidden="true">{{ patient.name[:1] | upper }}</span>
+    <span class="patient-avatar patient-avatar-lg" aria-hidden="true">{{ patient.name[:1] | upper }}</span>
     <div>
       <h2 class="section-title">{{ patient.name }}</h2>
       <p class="muted">Tanggal Lahir: {{ patient.date_of_birth.strftime('%d-%m-%Y') }} ({{ patient.age }} tahun)</p>
     </div>
   </div>
-  <div class="row-actions">
-    <a class="btn btn-secondary" href="{{ url_for('dashboard') }}">Kembali</a>
-    <a class="btn" href="{{ url_for('patient_edit', patient_id=patient.id) }}">Edit Pasien</a>
-    <form method="post" action="{{ url_for('patient_delete', patient_id=patient.id) }}" class="inline-form"
-          onsubmit="return confirm('Hapus data pasien {{ patient.name }}?');">
-      <button type="submit" class="btn btn-danger">Hapus</button>
-    </form>
-  </div>
-</div>
+  {% if prediction %}
+    <span class="badge {{ 'badge-bad' if prediction.pred == 1 else 'badge-good' }}">
+      {{ 'Risiko Tinggi' if prediction.pred == 1 else 'Risiko Rendah' }} ({{ prediction.prob_dead }}%)
+    </span>
+  {% endif %}
+</section>
 
 {% if prediction %}
   {% set display_prob = prediction.prob_dead if prediction.pred == 1 else prediction.prob_survive %}
@@ -60,28 +65,30 @@
       </span>
     </div>
 
-    <div class="card">
-      <h3>Probabilitas Keparahan Model</h3>
-      <p class="muted">Evaluasi statistik otomatis berdasarkan rekam medis pasien saat ini.</p>
+    <div class="card prob-detail-card">
+      <div>
+        <h3>Probabilitas Keparahan Model</h3>
+        <p class="muted">Evaluasi statistik otomatis berdasarkan rekam medis pasien saat ini.</p>
 
-      <div class="prob-stack" style="margin-top: 16px;">
-        <div class="prob-card-row">
-          <div class="bar-head">
-            <span>Bertahan hidup (Survived)</span>
-            <b class="text-good">{{ prediction.prob_survive }}%</b>
+        <div class="prob-stack">
+          <div class="prob-card-row">
+            <div class="bar-head">
+              <span>Bertahan hidup (Survived)</span>
+              <b class="text-good">{{ prediction.prob_survive }}%</b>
+            </div>
+            <div class="bar">
+              <div class="fill fill-good" style="width: {{ prediction.prob_survive }}%"></div>
+            </div>
           </div>
-          <div class="bar">
-            <div class="fill fill-good" style="width: {{ prediction.prob_survive }}%"></div>
-          </div>
-        </div>
 
-        <div class="prob-card-row">
-          <div class="bar-head">
-            <span>Meninggal (Deceased)</span>
-            <b class="text-bad">{{ prediction.prob_dead }}%</b>
-          </div>
-          <div class="bar">
-            <div class="fill fill-bad" style="width: {{ prediction.prob_dead }}%"></div>
+          <div class="prob-card-row">
+            <div class="bar-head">
+              <span>Meninggal (Deceased)</span>
+              <b class="text-bad">{{ prediction.prob_dead }}%</b>
+            </div>
+            <div class="bar">
+              <div class="fill fill-bad" style="width: {{ prediction.prob_dead }}%"></div>
+            </div>
           </div>
         </div>
       </div>
